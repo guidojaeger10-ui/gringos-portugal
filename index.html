@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gringos ✈️ Berlin → Faro</title>
+  <meta name="description" content="Endlevel Countdown + Boarding Pässe + Flight Sim + Multiplayer Minigame." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Cinematic Intro (once) -->
+  <div class="modal" id="intro" hidden>
+    <div class="modal-card">
+      <div class="modal-title mono">GRINGOS PRESENT</div>
+      <div class="modal-big">BERLIN → FARO</div>
+      <p class="modal-sub">Endlevel Trip-System online. Tickets, Flight & Game ready.</p>
+      <div class="modal-actions">
+        <button class="btn" id="introStart">▶ Start</button>
+        <button class="btn btn-ghost" id="introSkip">Skip</button>
+      </div>
+      <p class="modal-sub tiny">Sound startet wegen Browser-Regeln erst nach Klick.</p>
+    </div>
+  </div>
+
+  <!-- Hall of Fame -->
+  <div class="modal" id="hall" hidden>
+    <div class="modal-card">
+      <div class="modal-title mono">HALL OF FAME</div>
+      <div class="modal-big">🏆 Highscores</div>
+      <p class="modal-sub">Persistente Scores pro Gringo (LocalStorage).</p>
+      <div class="hof-list" id="hofList"></div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="btn" id="hofClose">Close</button>
+        <button class="btn btn-ghost" id="hofReset">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating buttons -->
+  <button class="fab" id="themeBtn" style="left:16px; right:auto;">🌤️ Theme</button>
+  <button class="fab" id="soundBtn" style="left:16px; right:auto; bottom:64px;">🔇 Sound</button>
+
+  <header class="hero" id="hero">
+    <div class="hero-inner">
+      <div class="kicker">🏖️ ENDLEVEL · Berlin → Faro</div>
+      <h1 id="title">✈️ Countdown: Gringos nach Faro</h1>
+      <p class="sub">Abflug am <strong>03.01.2026</strong> · Algarve vibes 🌊🍷</p>
+
+      <section class="countdown" aria-label="Countdown">
+        <div class="time-box"><span id="days">0</span><label>Tage</label></div>
+        <div class="time-box"><span id="hours">0</span><label>Stunden</label></div>
+        <div class="time-box"><span id="minutes">0</span><label>Minuten</label></div>
+        <div class="time-box"><span id="seconds">0</span><label>Sekunden</label></div>
+      </section>
+
+      <div class="hero-actions">
+        <button class="btn" id="simulateBtn">🛫 Flug simulieren</button>
+        <button class="btn btn-ghost" id="partyBtn">🎉 Party</button>
+        <button class="btn btn-ghost" id="openHallBtn">🏆 Hall of Fame</button>
+      </div>
+
+      <div class="scroll-hint">Scroll für Villa, Boarding Pässe, Game & Flight HUD ↓</div>
+    </div>
+  </header>
+
+  <!-- GALLERY -->
+  <section class="section">
+    <h2 class="section-title">🏡 Villa Moments</h2>
+    <div class="gallery" id="gallery">
+      <img src="assets/a.PNG" alt="Villa mit Pool" data-full="assets/a.PNG" />
+      <img src="assets/aa.PNG" alt="Wohnzimmer" data-full="assets/aa.PNG" />
+      <img src="assets/aaa.PNG" alt="Pool Area" data-full="assets/aaa.PNG" />
+      <img src="assets/aaaa.PNG" alt="Schlafzimmer" data-full="assets/aaaa.PNG" />
+      <img src="assets/gringos.PNG" alt="Die Gringos" data-full="assets/gringos.PNG" />
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="section">
+    <h2 class="section-title">🧭 Trip Timeline</h2>
+    <div class="timeline">
+      <div class="step"><div class="dot"></div><div><div class="step-title">✈️ Abflug</div><div class="step-sub">03.01.2026 · Berlin → Faro</div></div></div>
+      <div class="step"><div class="dot"></div><div><div class="step-title">🌅 Ankunft</div><div class="step-sub">Algarve Golden Hour</div></div></div>
+      <div class="step"><div class="dot"></div><div><div class="step-title">🏡 Villa Check-in</div><div class="step-sub">Zimmer wählen, Terrasse claimen</div></div></div>
+      <div class="step"><div class="dot"></div><div><div class="step-title">🍻 Erste Runde</div><div class="step-sub">Sagres kaltstellen</div></div></div>
+      <div class="step"><div class="dot"></div><div><div class="step-title">🌊 Beach Day</div><div class="step-sub">Wellen, Sonne, 0 Stress</div></div></div>
+    </div>
+  </section>
+
+  <!-- BOARDING PASSES -->
+  <section class="section">
+    <h2 class="section-title">🎟️ Boarding Pässe</h2>
+    <p class="sub">Download als PNG (perfekt zum Verschicken).</p>
+    <div class="passes" id="passes"></div>
+  </section>
+
+  <!-- GAME -->
+  <section class="section">
+    <h2 class="section-title">🎮 Gringo Run · Jeder steuert sein Flugzeug</h2>
+    <p class="sub">Highscore pro Gringo + Team Score. Steuerung: David W/S · Guido I/K · Marvin ↑/↓ · Lucas T/G · Mobile: 4 Touch-Zonen.</p>
+
+    <div class="card center">
+      <div class="map-wrap">
+        <canvas id="gameCanvas" width="1200" height="560"></canvas>
+        <div class="controls-overlay">
+          <div class="controls-title">🎮 Controls</div>
+          <div class="controls-grid">
+            <div><strong>David</strong> <span class="mono">W</span>/<span class="mono">S</span></div>
+            <div><strong>Guido</strong> <span class="mono">I</span>/<span class="mono">K</span></div>
+            <div><strong>Marvin</strong> <span class="mono">↑</span>/<span class="mono">↓</span></div>
+            <div><strong>Lucas</strong> <span class="mono">T</span>/<span class="mono">G</span></div>
+          </div>
+        </div>
+        <div class="touch-hint" id="touchHint" hidden>Touch-Zonen aktiv</div>
+      </div>
+
+      <div class="gamebar">
+        <button class="btn" id="startGame">▶ Start</button>
+        <button class="btn btn-ghost" id="pauseGame">⏸ Pause</button>
+        <button class="btn btn-ghost" id="showHall">🏆 Highscores</button>
+        <span class="pill pillDark" id="teamScore">Team: 0</span>
+        <span class="pill pillDark" id="hsLine">Highscores: —</span>
+      </div>
+
+      <div class="scorebox" id="liveScores"></div>
+
+      <div class="controls">
+        <span class="pill"><strong>David</strong> 🕶️: W / S</span>
+        <span class="pill"><strong>Guido</strong> 🍺: I / K</span>
+        <span class="pill"><strong>Marvin</strong> 🧢: ↑ / ↓</span>
+        <span class="pill"><strong>Lucas</strong> ✨: T / G</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLIGHT SIM -->
+  <section class="section">
+    <h2 class="section-title">🗺️ Flight Path · Berlin → Faro</h2>
+    <div class="card">
+      <div class="map-top">
+        <div class="pill">From: <strong>Berlin</strong></div>
+        <div class="pill">To: <strong>Faro</strong> 🇵🇹</div>
+        <div class="pill" id="flightInfo">Loading…</div>
+      </div>
+
+      <div class="map-wrap">
+        <canvas id="mapCanvas" width="1400" height="680"></canvas>
+        <div class="hud" aria-hidden="true">
+          <div class="chip" id="hudStatus">🟢 Ready</div>
+          <div class="progress"><div id="hudBar"></div></div>
+          <div class="chip" id="hudETA">ETA —</div>
+        </div>
+      </div>
+      <div class="map-sub">Great-circle Route + Takeoff/Landing + Turbulence (beschleunigt).</div>
+    </div>
+  </section>
+
+  <!-- MUSIC (optional YouTube embed, non-autoplay) -->
+  <section class="section">
+    <h2 class="section-title">🎶 Chillige Vibes</h2>
+    <div class="card center">
+      <p class="sub">YouTube startet nie automatisch – drücken musst du selbst.</p>
+      <div class="yt">
+        <iframe
+          width="560" height="315"
+          src="https://www.youtube.com/embed/WcIcVapfqXw?rel=0"
+          title="YouTube music player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
+    <img id="lbImg" alt="" />
+  </div>
+
+  <!-- Waves -->
+  <div class="waves" aria-hidden="true">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path id="wave1" d="M0,64 C150,120 350,0 600,64 C850,128 1050,16 1200,64 L1200,120 L0,120 Z"></path>
+      <path id="wave2" d="M0,74 C200,124 350,10 600,74 C850,140 1000,24 1200,74 L1200,120 L0,120 Z"></path>
+      <path id="wave3" d="M0,84 C220,120 380,26 600,84 C820,140 980,36 1200,84 L1200,120 L0,120 Z"></path>
+    </svg>
+  </div>
+
+  <footer>Mit ❤️ für die Gringos · Share den Link mit der Crew</footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
